@@ -37,8 +37,12 @@ function clubmanager_mapeig_carregar_dades(): array
         }
         foreach ([['id_club_local', 'equip_local'], ['id_club_visitant', 'equip_visitant']] as [$campId, $campNom]) {
             $idEquip = (int) $partit[$campId];
-            $nomEquip = (string) $partit[$campNom];
-            $equipsFecapa[$idEquip][$nomEquip] = true;
+            [$nomBase, $teCategoriaEquip] = clubmanager_mapeig_normalitzar_nom_equip((string) $partit[$campNom]);
+            $equipsFecapa[$idEquip] ??= ['variants' => [], 'noms_base' => []];
+            $equipsFecapa[$idEquip]['variants'][$nomBase] = true;
+            if (!$teCategoriaEquip) {
+                $equipsFecapa[$idEquip]['noms_base'][$nomBase] = true;
+            }
         }
         if (!empty($partit['data'])) {
             $anysPartits[] = (int) substr((string) $partit['data'], 0, 4);
@@ -49,7 +53,8 @@ function clubmanager_mapeig_carregar_dades(): array
     $competicionsFecapa = array_map(static fn (array $noms): string => implode(' / ', array_keys($noms)), $competicionsFecapa);
     ksort($equipsFecapa);
     $equipsFecapa = array_map(static function (array $noms): string {
-        $noms = array_keys($noms);
+        // Prefer the club name without a team letter; otherwise collapse A/B/C variants.
+        $noms = array_keys($noms['noms_base'] !== [] ? $noms['noms_base'] : $noms['variants']);
         sort($noms, SORT_NATURAL | SORT_FLAG_CASE);
         return implode(' / ', $noms);
     }, $equipsFecapa);
@@ -114,6 +119,20 @@ function clubmanager_mapeig_carregar_dades(): array
         'equips_fecapa' => $equipsFecapa,
         'equips' => $equips,
     ];
+}
+
+/** Elimina la lletra final de l'equip i conserva el nom base del club.
+ * @return array{string, bool}
+ */
+function clubmanager_mapeig_normalitzar_nom_equip(string $nom): array
+{
+    $nom = trim(preg_replace('/\\s+/u', ' ', html_entity_decode($nom, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+    $nomBase = preg_replace('/(?:\\s*[-–—]\\s*[A-Z]|\\s+([A-Z])(?:\\s+\\1)?)$/iu', '', $nom, 1, $coincidencies);
+    if ($coincidencies > 0 && trim((string) $nomBase) !== '') {
+        return [trim((string) $nomBase), true];
+    }
+
+    return [$nom, false];
 }
 
 /** Desa les seleccions de mapatge en una transacció, sense sobreescriure valors diferents. */
@@ -314,9 +333,8 @@ function clubmanager_mapeig_render_select(string $tipus, int $idFecapa, string $
         }
     }
 
-    echo '<tr><td>' . esc_html((string) $idFecapa) . '</td><td>' . esc_html($nomFecapa) . '</td><td>';
-    echo '<select name="mapeigs[' . esc_attr($tipus) . '][' . esc_attr((string) $idFecapa) . ']">';
-    echo '<option value="0">— Sense mapar —</option>';
+    $nomSeleccionat = '';
+    $opcions = [];
     foreach ($localsDisponibles as $local) {
         if (isset($local['equip'])) {
             $nomLocal = $local['equip'];
@@ -331,14 +349,64 @@ function clubmanager_mapeig_render_select(string $tipus, int $idFecapa, string $
         } elseif (!empty($local['localitat'])) {
             $etiqueta .= ' (' . $local['localitat'] . ')';
         }
-        printf(
-            '<option value="%s" %s>%s</option>',
-            esc_attr((string) $local['ID']),
-            selected($seleccionat, (int) $local['ID'], false),
-            esc_html($etiqueta)
-        );
+        $opcions[] = ['id' => (int) $local['ID'], 'etiqueta' => $etiqueta];
+        if ((int) $local['ID'] === $seleccionat) {
+            $nomSeleccionat = $etiqueta;
+        }
     }
-    echo '</select></td></tr>';
+
+    echo '<tr><td>' . esc_html((string) $idFecapa) . '</td><td>' . esc_html($nomFecapa) . '</td><td>';
+    $nomCamp = 'mapeigs[' . $tipus . '][' . $idFecapa . ']';
+    if (in_array($tipus, ['temporades', 'competicions', 'equips'], true)) {
+        $comboId = 'clubmanager-mapeig-' . $tipus . '-' . $idFecapa;
+        $inputId = $comboId . '-cerca';
+        $hiddenId = $comboId . '-id';
+        $resultatsId = $comboId . '-resultats';
+        $tipusLocal = [
+            'temporades' => 'temporada',
+            'competicions' => 'competició',
+            'equips' => 'equip',
+        ][$tipus];
+        printf(
+            '<div class="clubmanager-mapeig-combo"><input type="search" class="regular-text clubmanager-mapeig-cerca" id="%s" data-hidden-id="%s" data-resultats-id="%s" value="%s" placeholder="Escriu part del nom de la %s" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="%s" aria-label="Cerca %s local per a %s">',
+            esc_attr($inputId),
+            esc_attr($hiddenId),
+            esc_attr($resultatsId),
+            esc_attr($nomSeleccionat),
+            esc_attr($tipusLocal),
+            esc_attr($resultatsId),
+            esc_attr($tipusLocal),
+            esc_attr($nomFecapa)
+        );
+        printf(
+            '<input type="hidden" id="%s" name="%s" value="%s">',
+            esc_attr($hiddenId),
+            esc_attr($nomCamp),
+            esc_attr((string) $seleccionat)
+        );
+        echo '<div class="clubmanager-mapeig-resultats" id="' . esc_attr($resultatsId) . '" role="listbox" hidden>';
+        foreach ($opcions as $opcio) {
+            printf(
+                '<button type="button" class="clubmanager-mapeig-opcio" role="option" data-id="%s">%s</button>',
+                esc_attr((string) $opcio['id']),
+                esc_html($opcio['etiqueta'])
+            );
+        }
+        echo '</div></div>';
+    } else {
+        echo '<select name="' . esc_attr($nomCamp) . '">';
+        echo '<option value="0">— Sense mapar —</option>';
+        foreach ($opcions as $opcio) {
+            printf(
+                '<option value="%s" %s>%s</option>',
+                esc_attr((string) $opcio['id']),
+                selected($seleccionat, $opcio['id'], false),
+                esc_html($opcio['etiqueta'])
+            );
+        }
+        echo '</select>';
+    }
+    echo '</td></tr>';
 }
 
 function clubmanager_mapeig_pagina_admin(): void
@@ -445,6 +513,99 @@ function clubmanager_mapeig_pagina_admin(): void
         clubmanager_mapeig_render_select('equips', (int) $id, (string) $nom, $dades['equips']);
     }
     echo '</tbody></table>';
+
+    echo '<style>
+    .clubmanager-mapeig-combo{position:relative;max-width:32em}
+    .clubmanager-mapeig-resultats{position:absolute;z-index:1000;top:100%;left:0;right:0;max-height:18em;overflow-y:auto;background:#fff;border:1px solid #8c8f94;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+    .clubmanager-mapeig-opcio{display:block;width:100%;padding:6px 8px;border:0;background:#fff;text-align:left;cursor:pointer}
+    .clubmanager-mapeig-opcio:hover,.clubmanager-mapeig-opcio:focus{background:#f0f0f1;outline:0}
+    </style><script>
+    document.querySelectorAll(".clubmanager-mapeig-cerca").forEach(function (input) {
+        var resultats = document.getElementById(input.dataset.resultatsId);
+        var hidden = document.getElementById(input.dataset.hiddenId);
+        if (!resultats || !hidden) return;
+        var opcions = Array.from(resultats.querySelectorAll("[data-id]")).map(function (option) {
+            return { etiqueta: option.textContent, id: option.dataset.id };
+        });
+        function selecciona(opcio) {
+            input.value = opcio.etiqueta;
+            hidden.value = opcio.id;
+            resultats.hidden = true;
+            input.setAttribute("aria-expanded", "false");
+            if (document.activeElement !== input) {
+                input.dataset.omiteixObertura = "1";
+                input.focus();
+            }
+        }
+        function mostraResultats(tots) {
+            var cerca = tots ? "" : input.value.trim().toLocaleLowerCase();
+            var coincidencies = opcions.filter(function (opcio) {
+                return cerca === "" || opcio.etiqueta.toLocaleLowerCase().includes(cerca);
+            });
+            resultats.replaceChildren();
+            coincidencies.forEach(function (opcio) {
+                var element = document.createElement("button");
+                element.type = "button";
+                element.className = "clubmanager-mapeig-opcio";
+                element.setAttribute("role", "option");
+                element.dataset.id = opcio.id;
+                element.textContent = opcio.etiqueta;
+                element.addEventListener("click", function () { selecciona(opcio); });
+                element.addEventListener("keydown", function (event) {
+                    if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        if (element.nextElementSibling) element.nextElementSibling.focus();
+                    } else if (event.key === "ArrowUp") {
+                        event.preventDefault();
+                        if (element.previousElementSibling) element.previousElementSibling.focus();
+                        else input.focus();
+                    } else if (event.key === "Escape") {
+                        resultats.hidden = true;
+                        input.setAttribute("aria-expanded", "false");
+                        input.dataset.omiteixObertura = "1";
+                        input.focus();
+                    }
+                });
+                resultats.appendChild(element);
+            });
+            resultats.hidden = coincidencies.length === 0;
+            input.setAttribute("aria-expanded", resultats.hidden ? "false" : "true");
+        }
+        input.addEventListener("input", function () {
+            hidden.value = "0";
+            mostraResultats();
+        });
+        input.addEventListener("focus", function () {
+            if (input.dataset.omiteixObertura) {
+                delete input.dataset.omiteixObertura;
+                return;
+            }
+            input.select();
+            mostraResultats(true);
+        });
+        input.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" && !resultats.hidden && resultats.firstElementChild) {
+                event.preventDefault();
+                resultats.firstElementChild.click();
+            } else if (event.key === "ArrowDown" && !resultats.hidden) {
+                event.preventDefault();
+                if (resultats.firstElementChild) resultats.firstElementChild.focus();
+            } else if (event.key === "Escape") {
+                resultats.hidden = true;
+                input.setAttribute("aria-expanded", "false");
+            }
+        });
+        resultats.addEventListener("mousedown", function (event) { event.preventDefault(); });
+        input.addEventListener("blur", function () {
+            window.setTimeout(function () {
+                if (!resultats.contains(document.activeElement)) {
+                    resultats.hidden = true;
+                    input.setAttribute("aria-expanded", "false");
+                }
+            }, 120);
+        });
+    });
+    </script>';
 
     echo '<p>Revisa cada selecció. Els mapatges existents diferents no se sobreescriuen; una col·lisió atura tota la transacció.</p>';
     submit_button('Desa els mapatges seleccionats');
