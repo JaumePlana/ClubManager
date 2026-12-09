@@ -108,7 +108,7 @@ Igualment, aquí tens l'estructura de la base de dades:
 
 CREATE TABLE `chm_temporades` (
   `ID` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Identificador únic del registre.',
-  `fecapa ID` bigint unsigned DEFAULT NULL COMMENT 'Identificador únic que fa servir la FECAPA per identificar les temporades en el seu sistema.',
+  `fecapa_ID` bigint unsigned DEFAULT NULL COMMENT 'Identificador únic que fa servir la FECAPA per identificar les temporades en el seu sistema.',
   `temporada` varchar(9) CHARACTER SET latin1 COLLATE latin1_spanish_ci NOT NULL DEFAULT '2021-2022' COMMENT 'Defineix el nom de la temporada. Normalment és en format YYYY-YYYY.',
   `data_inicial` date NOT NULL COMMENT 'La data en la qual comença la temporada.',
   `data_final` date NOT NULL COMMENT 'La data en la qual finalitza la temporada.',
@@ -129,7 +129,7 @@ CREATE TABLE `chm_categories` (
 
 CREATE TABLE `chm_competicions` (
   `ID` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Identificador únic del registre.',
-  `fecapa ID` bigint unsigned DEFAULT NULL COMMENT 'Identificador únic que fa servir la FECAPA per identificar les competicions en el seu sistema (normalment definit com Categoria + Grup).',
+  `fecapa_ID` bigint unsigned DEFAULT NULL COMMENT 'Identificador únic que fa servir la FECAPA per identificar les competicions en el seu sistema (normalment definit com Categoria + Grup).',
   `competicio` varchar(75) CHARACTER SET latin1 COLLATE latin1_spanish_ci NOT NULL COMMENT 'Nom de la competició que es juga.',
   `temporada_categoria_ID` bigint unsigned NOT NULL COMMENT 'L''Identificador de la categoria dels equips que juguen la competició.',
   `grup` varchar(10) CHARACTER SET latin1 COLLATE latin1_spanish_ci NOT NULL COMMENT 'Grup en el qual estan els equips que hi juguen la competició.',
@@ -182,7 +182,7 @@ CREATE TABLE `chm_partits` (
   `equip_visitant_ID` bigint unsigned NOT NULL COMMENT 'Identificador de l''equip visitant.',
   `equip_visitant_categoria` varchar(5) CHARACTER SET latin1 COLLATE latin1_spanish_ci DEFAULT NULL COMMENT 'Categoria de l''equip visitant. Normalment només és una lletra.',
   `equip_visitant_gols` tinyint unsigned DEFAULT NULL COMMENT 'Gols marcats per l''equip visitant. En el cas de Prebenjamins seran els períodes guanyats o empatats.',
-  `fecapa pista ID` bigint unsigned DEFAULT NULL COMMENT 'Identificador únic que fa servir la FECAPA per identificar les pistes dels clubs en el seu sistema.',
+  `fecapa_pista_ID` bigint unsigned DEFAULT NULL COMMENT 'Identificador únic que fa servir la FECAPA per identificar les pistes dels clubs en el seu sistema.',
   `pista` varchar(75) CHARACTER SET latin1 COLLATE latin1_spanish_ci DEFAULT NULL COMMENT 'Nom de la pista on es juga el partit.',
   `google_address` varchar(256) CHARACTER SET latin1 COLLATE latin1_spanish_ci DEFAULT NULL COMMENT 'Adreça on es jugarà el partit. És una adreça diferent a la de l''equip. A poder ser, una adreça amb el qual el Google Maps sigui capaç d''interpretar-la i reresentar-la.	',
   `observacions` varchar(255) CHARACTER SET latin1 COLLATE latin1_spanish_ci DEFAULT NULL,

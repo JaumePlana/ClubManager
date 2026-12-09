@@ -60,11 +60,11 @@ function clubmanager_mapeig_carregar_dades(): array
     }, $equipsFecapa);
 
     $temporades = $wpdb->get_results(
-        'SELECT ID, `fecapa ID` AS fecapa_id, temporada FROM chm_temporades ORDER BY data_inicial DESC',
+        'SELECT ID, fecapa_ID AS fecapa_id, temporada FROM chm_temporades ORDER BY data_inicial DESC',
         ARRAY_A
     );
     $competicions = $wpdb->get_results(
-        'SELECT c.ID, c.`fecapa ID` AS fecapa_id, c.competicio, c.grup, '
+        'SELECT c.ID, c.fecapa_ID AS fecapa_id, c.competicio, c.grup, '
             . 'tc.temporada_ID AS temporada_id, t.temporada '
             . 'FROM chm_competicions c '
             . 'LEFT JOIN chm_lnk_temporades_categories tc ON tc.ID = c.temporada_categoria_ID '
@@ -73,7 +73,7 @@ function clubmanager_mapeig_carregar_dades(): array
         ARRAY_A
     );
     $equips = $wpdb->get_results(
-        'SELECT ID, `fecapa ID` AS fecapa_id, equip, localitat FROM chm_equips ORDER BY equip',
+        'SELECT ID, fecapa_ID AS fecapa_id, equip, localitat FROM chm_equips ORDER BY equip',
         ARRAY_A
     );
     if ($wpdb->last_error !== '') {
@@ -238,7 +238,7 @@ function clubmanager_mapeig_desar(array $dades, array $entrada): int
             [$taula, $idLocal, $idFecapa, $tipus] = $operacio;
             $temporadaAbast = $operacio[4] ?? null;
             $actual = $wpdb->get_var($wpdb->prepare(
-                "SELECT `fecapa ID` FROM {$taula} WHERE ID = %d",
+                "SELECT fecapa_ID FROM {$taula} WHERE ID = %d",
                 $idLocal
             ));
             if ($actual !== null && (string) $actual !== (string) $idFecapa && (int) $actual !== 0) {
@@ -249,14 +249,14 @@ function clubmanager_mapeig_desar(array $dades, array $entrada): int
                 $duplicat = $wpdb->get_var($wpdb->prepare(
                     'SELECT c.ID FROM chm_competicions c '
                         . 'INNER JOIN chm_lnk_temporades_categories tc ON tc.ID = c.temporada_categoria_ID '
-                        . 'WHERE c.`fecapa ID` = %d AND tc.temporada_ID = %d AND c.ID <> %d LIMIT 1',
+                        . 'WHERE c.fecapa_ID = %d AND tc.temporada_ID = %d AND c.ID <> %d LIMIT 1',
                     $idFecapa,
                     (int) $temporadaAbast,
                     $idLocal
                 ));
             } else {
                 $duplicat = $wpdb->get_var($wpdb->prepare(
-                    "SELECT ID FROM {$taula} WHERE `fecapa ID` = %d AND ID <> %d LIMIT 1",
+                    "SELECT ID FROM {$taula} WHERE fecapa_ID = %d AND ID <> %d LIMIT 1",
                     $idFecapa,
                     $idLocal
                 ));
@@ -269,7 +269,7 @@ function clubmanager_mapeig_desar(array $dades, array $entrada): int
                 continue;
             }
             $resultat = $wpdb->query($wpdb->prepare(
-                "UPDATE {$taula} SET `fecapa ID` = %d WHERE ID = %d AND (`fecapa ID` IS NULL OR `fecapa ID` = 0)",
+                "UPDATE {$taula} SET fecapa_ID = %d WHERE ID = %d AND (fecapa_ID IS NULL OR fecapa_ID = 0)",
                 $idFecapa,
                 $idLocal
             ));
@@ -449,7 +449,7 @@ function clubmanager_mapeig_pagina_admin(): void
     }
 
     echo '<div class="wrap"><h1>Mapatges de l’agenda FECAPA</h1>';
-    echo '<p>Aquesta eina desa només els camps <code>fecapa ID</code> seleccionats. No crea partits ni modifica publicacions de WordPress.</p>';
+    echo '<p>Aquesta eina desa només els camps <code>fecapa_ID</code> seleccionats. No crea partits ni modifica publicacions de WordPress.</p>';
     $extensions = [
         'cURL' => extension_loaded('curl'),
         'DOM' => class_exists('DOMDocument'),

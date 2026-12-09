@@ -113,7 +113,7 @@ php tests/test_agenda.php
 
 - Afegida la pantalla d'administració `Eines → Mapatges FECAPA`, limitada a usuaris amb `gestio_agenda_club`.
 - En mode de lectura carrega l'agenda i mostra seleccions per relacionar IDs FECAPA de temporada, competició i club amb registres locals.
-- En confirmar, desa només els camps `fecapa ID` buits, dins d'una transacció; rebutja mapatges conflictius o duplicats. No crea ni modifica partits ni toca `wp_chm_posts`.
+- En confirmar, desa només els camps `fecapa_ID` buits, dins d'una transacció; rebutja mapatges conflictius o duplicats. No crea ni modifica partits ni toca `wp_chm_posts`.
 - Aquest pas prepara els mapatges abans del prototipus de comparació i actualització de dates, gols i pistes dels partits existents.
 - Afegit diagnòstic d'extensions PHP i configuració local a la pantalla d'administració. Els errors tècnics de l'agenda es registren al log PHP i no es retornen al públic per l'endpoint REST.
 - La pantalla de mapatges requereix `gestio_agenda_club`; l'endpoint REST d'assignació de Delegats és públic.
