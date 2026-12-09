@@ -136,10 +136,10 @@ Si no es passa una data, es fa servir el dia actual a `Europe/Madrid`. El shortc
 
 ### API REST de WordPress
 
-La ruta `GET /wp-json/clubmanager/v1/assignacio-delegats` requereix un usuari autenticat amb la capacitat `gestio_agenda_club`. Retorna el missatge en text per defecte. Es pot indicar `?data=2026-11-18` per seleccionar la setmana que conté aquella data (format obligatori `yyyy-mm-dd`), i `&content-type=json` perquè retorni els partits assignats en JSON. Sense autenticació o sense la capacitat necessària, WordPress denega la petició. Per exemple:
+La ruta `GET /wp-json/clubmanager/v1/assignacio-delegats` és pública i no requereix autenticació ni la capacitat `gestio_agenda_club`. Retorna el missatge en text per defecte. Es pot indicar `?data=2026-11-18` per seleccionar la setmana que conté aquella data (format obligatori `yyyy-mm-dd`), i `&content-type=json` perquè retorni els partits assignats en JSON. Per exemple:
 
 - `/wp-json/clubmanager/v1/assignacio-delegats`
 - `/wp-json/clubmanager/v1/assignacio-delegats?data=2026-11-18`
 - `/wp-json/clubmanager/v1/assignacio-delegats?data=2026-11-18&content-type=json`
 
-`assignacio-delegats` és el nom de la ruta dins l'API REST. Les peticions REST autenticades amb cookie de WordPress també han d'enviar el nonce REST a la capçalera `X-WP-Nonce`. El shortcode `[assignacio_delegats]` continua disponible per inserir el missatge de text en una pàgina de WordPress.
+`assignacio-delegats` és el nom de la ruta dins l'API REST. El shortcode `[assignacio_delegats]` continua disponible per inserir el missatge de text en una pàgina de WordPress.

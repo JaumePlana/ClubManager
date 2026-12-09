@@ -87,9 +87,7 @@ function clubmanager_registrar_api(): void
 
     register_rest_route('clubmanager/v1', '/assignacio-delegats', [
         'methods' => 'GET',
-        'permission_callback' => static function (): bool {
-            return current_user_can('gestio_agenda_club');
-        },
+        'permission_callback' => '__return_true',
         'args' => [
             'data' => ['required' => false, 'type' => 'string'],
             'content-type' => ['required' => false, 'type' => 'string', 'enum' => ['text', 'json']],

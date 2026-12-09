@@ -1,6 +1,4 @@
 $kind: collection
-description: Endpoint de WordPress per obtenir el missatge setmanal o les assignacions en JSON. Requereix un usuari autenticat amb la capacitat gestio_agenda_club.
+description: Endpoint públic de WordPress per obtenir el missatge setmanal o les assignacions en JSON.
 variables:
   baseUrl: https://example.com/wp-json
-  wordpressCookie: ""
-  wpNonce: ""

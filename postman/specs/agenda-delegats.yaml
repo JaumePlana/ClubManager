@@ -3,9 +3,8 @@ info:
   title: ClubManager – assignació de delegats
   version: 1.0.0
   description: >-
-    Endpoint de WordPress per obtenir el missatge setmanal o les assignacions
-    en JSON. Requereix un usuari autenticat amb la capacitat
-    gestio_agenda_club.
+    Endpoint públic de WordPress per obtenir el missatge setmanal o les assignacions
+    en JSON.
 servers:
   - url: https://example.com/wp-json
     description: Substitueix example.com pel domini del WordPress del club.
@@ -17,13 +16,8 @@ paths:
       description: >-
         Sense data, selecciona la setmana actual en Europe/Madrid. Si
         content-type és json, retorna la llista de partits assignats; en cas
-        contrari retorna el missatge en text. Cal una sessió autenticada de
-        WordPress i la capacitat gestio_agenda_club. Amb autenticació per
-        cookie, WordPress també requereix el nonce REST X-WP-Nonce.
-      x-required-wordpress-capability: gestio_agenda_club
-      security:
-        - wordpressCookie: []
-          wordpressRestNonce: []
+        contrari retorna el missatge en text. Aquesta ruta és pública i no
+        requereix autenticació ni nonce REST.
       parameters:
         - name: data
           in: query
@@ -64,18 +58,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WordPressError'
-        '401':
-          description: Cal autenticar-se al WordPress.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WordPressError'
-        '403':
-          description: L'usuari no té la capacitat gestio_agenda_club.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WordPressError'
         '500':
           description: No s'ha pogut carregar l'agenda.
           content:
@@ -83,17 +65,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/WordPressError'
 components:
-  securitySchemes:
-    wordpressCookie:
-      type: apiKey
-      in: cookie
-      name: wordpress_logged_in_<COOKIEHASH>
-      description: Cookie de sessió generada per la instal·lació de WordPress.
-    wordpressRestNonce:
-      type: apiKey
-      in: header
-      name: X-WP-Nonce
-      description: Nonce REST de WordPress requerit amb autenticació per cookie.
   schemas:
     WordPressError:
       type: object
