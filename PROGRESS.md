@@ -117,3 +117,11 @@ php tests/test_agenda.php
 - Aquest pas prepara els mapatges abans del prototipus de comparació i actualització de dates, gols i pistes dels partits existents.
 - Afegit diagnòstic d'extensions PHP i configuració local a la pantalla d'administració. Els errors tècnics de l'agenda es registren al log PHP i no es retornen al públic per l'endpoint REST.
 - La pantalla de mapatges requereix `gestio_agenda_club`; l'endpoint REST d'assignació de Delegats és públic.
+
+## Prototipus d'actualització de partits
+
+- Afegida `Eines → Actualització de partits`, limitada a usuaris amb `gestio_agenda_club`.
+- Compara els partits de la temporada FECAPA configurada amb els locals, identificant-los per competició i IDs FECAPA dels clubs local i visitant, més les lletres d'equip. Els partits no aparellats de manera única o amb mapatges incomplets queden fora de les actualitzacions i es mostren a la revisió.
+- Mostra les diferències abans d'aplicar. En confirmar, desa data efectiva via `data_ajornament`, gols, `fecapa_pista_ID` i nom de pista dins d'una transacció; conserva `data` original i neteja `data_ajornament` si la data oficial torna a coincidir.
+- L'export local `exports/Misc/chm_partits.sql` conté 103 files de la temporada local ID 6 i confirma que les competicions i clubs estan mapejats. No és un dump d'esquema.
+- La primera revisió dins de WordPress encara queda pendent: cal confirmar quantes files s'aparellen i si els noms/IDs de pista de FECAPA encaixen amb les dades locals abans d'aplicar els canvis.

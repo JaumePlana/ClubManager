@@ -119,6 +119,8 @@ Carregueu `src/IntegracioWordPress.php` des del `functions.php` del tema fill o 
 
 La pantalla de mapatges llegeix l'agenda de FECAPA i les taules locals amb la connexió de WordPress. Permet revisar i desar `fecapa_ID` per a temporada, competicions i clubs. No desa cap dada fins que es prem el botó de confirmació, no sobreescriu mapatges diferents i no toca `wp_chm_posts` ni crea o actualitza partits. L'accés requereix la capacitat `gestio_agenda_club`.
 
+La pantalla `Eines → Actualització de partits` compara els partits locals mapejats amb l'agenda FECAPA de la temporada configurada. Identifica cada partit per competició, club local i visitant i lletra de cada equip. Mostra les diferències de data, gols i pista; els partits no aparellats de manera única queden exclosos. Només desa canvis després de prémer «Aplica els canvis mostrats», en una transacció. Les dates originals es conserven a `data`; els canvis de data s'escriuen a `data_ajornament`. L'accés també requereix `gestio_agenda_club`.
+
 La capacitat s'ha d'assignar explícitament als usuaris o a un rol, també als administradors. Amb WP-CLI es pot donar a un usuari concret amb `wp user add-cap <usuari> gestio_agenda_club`, o a tots els membres d'un rol amb `wp cap add <rol> gestio_agenda_club`. L'assignació és persistent i no s'afegeix automàticament a cap rol.
 
 La mateixa pantalla mostra l'estat de cURL, DOM, mbstring i `config.php`. Si una petició de l'agenda falla, el detall tècnic s'escriu al log d'errors PHP del servidor; la ruta REST continua mostrant un error genèric.

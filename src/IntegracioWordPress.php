@@ -6,6 +6,7 @@ require_once __DIR__ . '/AgendaClient.php';
 require_once __DIR__ . '/AssignadorPartits.php';
 require_once __DIR__ . '/FormatadorMissatge.php';
 require_once __DIR__ . '/WordPressMapeig.php';
+require_once __DIR__ . '/WordPressActualitzadorPartits.php';
 
 /**
  * Obté els partits assignats del club per a la setmana que conté la data.
