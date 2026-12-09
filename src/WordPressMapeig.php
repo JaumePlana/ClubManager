@@ -120,7 +120,6 @@ function clubmanager_mapeig_carregar_dades(): array
         'equips' => $equips,
     ];
 }
-
 /** Elimina la lletra final de l'equip i conserva el nom base del club.
  * @return array{string, bool}
  */
@@ -612,19 +611,3 @@ function clubmanager_mapeig_pagina_admin(): void
     echo '</form></div>';
 }
 
-function clubmanager_mapeig_registrar_pagina(): void
-{
-    if (function_exists('add_management_page')) {
-        add_management_page(
-            'Mapatges FECAPA',
-            'Mapatges FECAPA',
-            'gestio_agenda_club',
-            'clubmanager-mapeigs',
-            'clubmanager_mapeig_pagina_admin'
-        );
-    }
-}
-
-if (function_exists('add_action')) {
-    add_action('admin_menu', 'clubmanager_mapeig_registrar_pagina');
-}

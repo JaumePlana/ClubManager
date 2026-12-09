@@ -111,7 +111,7 @@ php tests/test_agenda.php
 
 ## Prototipus de mapatge WordPress
 
-- Afegida la pantalla d'administració `Eines → Mapatges FECAPA`, limitada a usuaris amb `gestio_agenda_club`.
+- Afegida la pantalla d'administració `Gestió Club → Mapatges FECAPA`, limitada a usuaris amb `gestio_agenda_club`.
 - En mode de lectura carrega l'agenda i mostra seleccions per relacionar IDs FECAPA de temporada, competició i club amb registres locals.
 - En confirmar, desa només els camps `fecapa_ID` buits, dins d'una transacció; rebutja mapatges conflictius o duplicats. No crea ni modifica partits ni toca `wp_chm_posts`.
 - Aquest pas prepara els mapatges abans del prototipus de comparació i actualització de dates, gols i pistes dels partits existents.
@@ -120,8 +120,9 @@ php tests/test_agenda.php
 
 ## Prototipus d'actualització de partits
 
-- Afegida `Eines → Actualització de partits`, limitada a usuaris amb `gestio_agenda_club`.
+- Afegida `Gestió Club → Actualització de partits`, limitada a usuaris amb `gestio_agenda_club`.
 - Compara els partits de la temporada FECAPA configurada amb els locals, identificant-los per competició i IDs FECAPA dels clubs local i visitant, més les lletres d'equip. Els partits no aparellats de manera única o amb mapatges incomplets queden fora de les actualitzacions i es mostren a la revisió.
 - Mostra les diferències abans d'aplicar. En confirmar, desa data efectiva via `data_ajornament`, gols, `fecapa_pista_ID` i nom de pista dins d'una transacció; conserva `data` original i neteja `data_ajornament` si la data oficial torna a coincidir.
 - L'export local `exports/Misc/chm_partits.sql` conté 103 files de la temporada local ID 6 i confirma que les competicions i clubs estan mapejats. No és un dump d'esquema.
 - La primera revisió dins de WordPress encara queda pendent: cal confirmar quantes files s'aparellen i si els noms/IDs de pista de FECAPA encaixen amb les dades locals abans d'aplicar els canvis.
+- Les pàgines de mapatges i actualització de partits s'agrupen al menú principal `Gestió Club`; ambdues continuen protegides per `gestio_agenda_club`.

@@ -156,7 +156,6 @@ function clubmanager_actualitzador_comparar(): array
 
     return ['temporada' => $temporada, 'canvis' => $canvis, 'sense_mapatge' => $senseMapatge, 'ambiguus' => $ambiguus];
 }
-
 function clubmanager_actualitzador_clau(int $competicio, int $clubLocal, mixed $lletraLocal, int $clubVisitant, mixed $lletraVisitant): string
 {
     return implode('|', [$competicio, $clubLocal, strtoupper(trim((string) $lletraLocal)), $clubVisitant, strtoupper(trim((string) $lletraVisitant))]);
@@ -263,13 +262,3 @@ function clubmanager_actualitzador_pagina_admin(): void
     echo '</form></div>';
 }
 
-function clubmanager_actualitzador_registrar_pagina(): void
-{
-    if (function_exists('add_management_page')) {
-        add_management_page('Actualització de partits', 'Actualització de partits', 'gestio_agenda_club', 'clubmanager-actualitzador-partits', 'clubmanager_actualitzador_pagina_admin');
-    }
-}
-
-if (function_exists('add_action')) {
-    add_action('admin_menu', 'clubmanager_actualitzador_registrar_pagina');
-}

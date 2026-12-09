@@ -8,6 +8,43 @@ require_once __DIR__ . '/FormatadorMissatge.php';
 require_once __DIR__ . '/WordPressMapeig.php';
 require_once __DIR__ . '/WordPressActualitzadorPartits.php';
 
+/** Agrupa les eines de ClubManager sota un únic menú de WordPress. */
+function clubmanager_registrar_menu_admin(): void
+{
+    if (!function_exists('add_menu_page') || !function_exists('add_submenu_page')) {
+        return;
+    }
+
+    $capacitat = 'gestio_agenda_club';
+    $menu = 'clubmanager-gestio-club';
+    add_menu_page(
+        'Gestió Club',
+        'Gestió Club',
+        $capacitat,
+        $menu,
+        'clubmanager_mapeig_pagina_admin',
+        'dashicons-groups'
+    );
+    add_submenu_page(
+        $menu,
+        'Actualització de partits',
+        'Actualització de partits',
+        $capacitat,
+        'clubmanager-actualitzador-partits',
+        'clubmanager_actualitzador_pagina_admin'
+    );
+
+    // La pàgina principal ja és la de mapatges; posa-li el nom explícit al submenú automàtic.
+    global $submenu;
+    if (isset($submenu[$menu][0][0])) {
+        $submenu[$menu][0][0] = 'Mapatges FECAPA';
+    }
+}
+
+if (function_exists('add_action')) {
+    add_action('admin_menu', 'clubmanager_registrar_menu_admin');
+}
+
 /**
  * Obté els partits assignats del club per a la setmana que conté la data.
  * Si no s'indica cap data, fa servir el dia d'avui.
