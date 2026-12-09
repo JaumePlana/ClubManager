@@ -50,7 +50,9 @@ function clubmanager_obtenir_missatge_setmanal(?string $data = null): string
         $configuracio = require dirname(__DIR__) . '/config.php';
     }
 
-    return FormatadorMissatge::generarMissatge(
+    $agenda = new ClientAgenda((int) $configuracio['temporada_id']);
+
+    return (new FormatadorMissatge($agenda))->generarMissatge(
         clubmanager_obtenir_partits_setmanals($data),
         $configuracio
     );
