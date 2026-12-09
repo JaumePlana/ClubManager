@@ -1,0 +1,4 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../postman/specs/agenda-delegats.yaml
+      collection: ../postman/collections/agenda-delegats

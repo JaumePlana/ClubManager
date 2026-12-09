@@ -1,0 +1,20 @@
+$kind: http-request
+description: Sense data, selecciona la setmana actual en Europe/Madrid. Si content-type és json, retorna la llista de partits assignats; en cas contrari retorna el missatge en text. Cal una sessió autenticada de WordPress i la capacitat gestio_agenda_club. Amb autenticació per cookie, WordPress també requereix el nonce REST X-WP-Nonce.
+url: '{{baseUrl}}/clubmanager/v1/assignacio-delegats?data=2026-11-18&content-type=text'
+method: GET
+headers:
+  Accept: text/plain
+  Cookie: '{{wordpressCookie}}'
+  X-WP-Nonce: '{{wpNonce}}'
+queryParams:
+  - key: data
+    value: '2026-11-18'
+    description: Data que determina la setmana de dilluns a diumenge.
+  - key: content-type
+    value: text
+    description: Tria el format del cos de resposta.
+auth:
+  type: noauth
+settings: {}
+examples: ./.resources/Obté l'assignació de delegats d'una setmana.resources/examples
+order: 1000

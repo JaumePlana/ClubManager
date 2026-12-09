@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/AgendaClient.php';
 require_once __DIR__ . '/AssignadorPartits.php';
 require_once __DIR__ . '/FormatadorMissatge.php';
+require_once __DIR__ . '/WordPressMapeig.php';
 
 /**
  * Obté els partits assignats del club per a la setmana que conté la data.
@@ -69,9 +70,7 @@ function clubmanager_registrar_shortcode(): void
         try {
             $missatge = clubmanager_obtenir_missatge_setmanal($data);
         } catch (Throwable $error) {
-            if (defined('WP_DEBUG') && WP_DEBUG) {
-                return '<p class="clubmanager-error">' . esc_html($error->getMessage()) . '</p>';
-            }
+            error_log('[ClubManager shortcode] ' . $error->getMessage());
             return '<p class="clubmanager-error">No s’ha pogut carregar l’agenda aquesta setmana.</p>';
         }
 
@@ -88,7 +87,9 @@ function clubmanager_registrar_api(): void
 
     register_rest_route('clubmanager/v1', '/assignacio-delegats', [
         'methods' => 'GET',
-        'permission_callback' => '__return_true',
+        'permission_callback' => static function (): bool {
+            return current_user_can('gestio_agenda_club');
+        },
         'args' => [
             'data' => ['required' => false, 'type' => 'string'],
             'content-type' => ['required' => false, 'type' => 'string', 'enum' => ['text', 'json']],
@@ -119,11 +120,10 @@ function clubmanager_registrar_api(): void
                 $response->header('Content-Type', 'text/plain; charset=utf-8');
                 return $response;
             } catch (Throwable $error) {
+                error_log('[ClubManager API agenda] ' . $error->getMessage());
                 return new WP_Error(
                     'clubmanager_assignacio_delegats_error',
-                    defined('WP_DEBUG') && WP_DEBUG
-                        ? $error->getMessage()
-                        : 'No s’ha pogut carregar l’agenda.',
+                    'No s’ha pogut carregar l’agenda.',
                     ['status' => 500]
                 );
             }

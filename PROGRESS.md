@@ -108,3 +108,12 @@ php tests/test_agenda.php
 - Afegida la configuració opcional `delegats.absencies`, indexada per data `yyyy-mm-dd`, per llistar qui no està disponible aquell dia.
 - L'assignador exclou les persones absents tant de les assignacions de Delegat com de Taula. La configuració `delegats` agrupa ara `equips`, `delegades` i `absencies`.
 - Migrats el `config.php` local i `config_example.php` al nou esquema, preservant les preferències i noms locals. El client i el formatador llegeixen les dades del mapping `delegats`.
+
+## Prototipus de mapatge WordPress
+
+- Afegida la pantalla d'administració `Eines → Mapatges FECAPA`, limitada a usuaris amb `gestio_agenda_club`.
+- En mode de lectura carrega l'agenda i mostra seleccions per relacionar IDs FECAPA de temporada, competició i club amb registres locals.
+- En confirmar, desa només els camps `fecapa ID` buits, dins d'una transacció; rebutja mapatges conflictius o duplicats. No crea ni modifica partits ni toca `wp_chm_posts`.
+- Aquest pas prepara els mapatges abans del prototipus de comparació i actualització de dates, gols i pistes dels partits existents.
+- Afegit diagnòstic d'extensions PHP i configuració local a la pantalla d'administració. Els errors tècnics de l'agenda es registren al log PHP i no es retornen al públic per l'endpoint REST.
+- Aplicada la capacitat `gestio_agenda_club` tant a la pantalla de mapatges com a l'endpoint REST. Actualitzat el contracte OpenAPI local; la ruta ja no és pública.

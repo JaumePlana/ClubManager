@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: ClubManager – assignació de delegats
+  version: 1.0.0
+  description: >-
+    Endpoint de WordPress per obtenir el missatge setmanal o les assignacions
+    en JSON. Requereix un usuari autenticat amb la capacitat
+    gestio_agenda_club.
+servers:
+  - url: https://example.com/wp-json
+    description: Substitueix example.com pel domini del WordPress del club.
+paths:
+  /clubmanager/v1/assignacio-delegats:
+    get:
+      operationId: obtenirAssignacioDelegats
+      summary: Obté l'assignació de delegats d'una setmana
+      description: >-
+        Sense data, selecciona la setmana actual en Europe/Madrid. Si
+        content-type és json, retorna la llista de partits assignats; en cas
+        contrari retorna el missatge en text. Cal una sessió autenticada de
+        WordPress i la capacitat gestio_agenda_club. Amb autenticació per
+        cookie, WordPress també requereix el nonce REST X-WP-Nonce.
+      x-required-wordpress-capability: gestio_agenda_club
+      security:
+        - wordpressCookie: []
+          wordpressRestNonce: []
+      parameters:
+        - name: data
+          in: query
+          required: false
+          description: Data que determina la setmana de dilluns a diumenge.
+          schema:
+            type: string
+            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+          example: '2026-11-18'
+        - name: content-type
+          in: query
+          required: false
+          description: Tria el format del cos de resposta.
+          schema:
+            type: string
+            enum: [text, json]
+            default: text
+      responses:
+        '200':
+          description: Assignacions setmanals.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: |-
+                Bona nit!
+                Proposta per aquest cap de setmana.
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: El paràmetre data no té el format yyyy-mm-dd o no és vàlid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordPressError'
+        '401':
+          description: Cal autenticar-se al WordPress.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordPressError'
+        '403':
+          description: L'usuari no té la capacitat gestio_agenda_club.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordPressError'
+        '500':
+          description: No s'ha pogut carregar l'agenda.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WordPressError'
+components:
+  securitySchemes:
+    wordpressCookie:
+      type: apiKey
+      in: cookie
+      name: wordpress_logged_in_<COOKIEHASH>
+      description: Cookie de sessió generada per la instal·lació de WordPress.
+    wordpressRestNonce:
+      type: apiKey
+      in: header
+      name: X-WP-Nonce
+      description: Nonce REST de WordPress requerit amb autenticació per cookie.
+  schemas:
+    WordPressError:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            status:
+              type: integer
+      required: [code, message, data]

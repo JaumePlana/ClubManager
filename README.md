@@ -115,7 +115,13 @@ crida la funcio.
 
 ## Integració amb WordPress
 
-Carregueu `src/IntegracioWordPress.php` des del `functions.php` del tema fill o des del connector del club. Aquest fitxer registra el shortcode `[assignacio_delegats]`, que mostra el missatge de la setmana actual. També es pot fixar una data, per exemple `[assignacio_delegats data="2026-11-18"]`. `config.php` s'ha de mantenir a l'arrel del projecte i accessible al servidor.
+Carregueu `src/IntegracioWordPress.php` des del `functions.php` del tema fill o des del connector del club. Aquest fitxer registra el shortcode `[assignacio_delegats]`, que mostra el missatge de la setmana actual, i la pantalla **Eines → Mapatges FECAPA** per als usuaris autoritzats. També es pot fixar una data al shortcode, per exemple `[assignacio_delegats data="2026-11-18"]`. `config.php` s'ha de mantenir a l'arrel del projecte i accessible al servidor.
+
+La pantalla de mapatges llegeix l'agenda de FECAPA i les taules locals amb la connexió de WordPress. Permet revisar i desar `fecapa ID` per a temporada, competicions i clubs. No desa cap dada fins que es prem el botó de confirmació, no sobreescriu mapatges diferents i no toca `wp_chm_posts` ni crea o actualitza partits. L'accés requereix la capacitat `gestio_agenda_club`.
+
+La capacitat s'ha d'assignar explícitament als usuaris o a un rol, també als administradors. Amb WP-CLI es pot donar a un usuari concret amb `wp user add-cap <usuari> gestio_agenda_club`, o a tots els membres d'un rol amb `wp cap add <rol> gestio_agenda_club`. L'assignació és persistent i no s'afegeix automàticament a cap rol.
+
+La mateixa pantalla mostra l'estat de cURL, DOM, mbstring i `config.php`. Si una petició de l'agenda falla, el detall tècnic s'escriu al log d'errors PHP del servidor; la ruta REST continua mostrant un error genèric.
 
 El punt d'entrada exposa funcions PHP perquè el tema pugui presentar les dades amb el seu propi disseny:
 
@@ -130,10 +136,10 @@ Si no es passa una data, es fa servir el dia actual a `Europe/Madrid`. El shortc
 
 ### API REST de WordPress
 
-La ruta `GET /wp-json/clubmanager/v1/assignacio-delegats` retorna el missatge en text per defecte. Es pot indicar `?data=2026-11-18` per seleccionar la setmana que conté aquella data (format obligatori `yyyy-mm-dd`), i `&content-type=json` perquè retorni els partits assignats en JSON. Per exemple:
+La ruta `GET /wp-json/clubmanager/v1/assignacio-delegats` requereix un usuari autenticat amb la capacitat `gestio_agenda_club`. Retorna el missatge en text per defecte. Es pot indicar `?data=2026-11-18` per seleccionar la setmana que conté aquella data (format obligatori `yyyy-mm-dd`), i `&content-type=json` perquè retorni els partits assignats en JSON. Sense autenticació o sense la capacitat necessària, WordPress denega la petició. Per exemple:
 
 - `/wp-json/clubmanager/v1/assignacio-delegats`
 - `/wp-json/clubmanager/v1/assignacio-delegats?data=2026-11-18`
 - `/wp-json/clubmanager/v1/assignacio-delegats?data=2026-11-18&content-type=json`
 
-`assignacio-delegats` és el nom de la ruta dins l'API REST. El shortcode `[assignacio_delegats]` continua disponible per inserir el missatge de text en una pàgina de WordPress.
+`assignacio-delegats` és el nom de la ruta dins l'API REST. Les peticions REST autenticades amb cookie de WordPress també han d'enviar el nonce REST a la capçalera `X-WP-Nonce`. El shortcode `[assignacio_delegats]` continua disponible per inserir el missatge de text en una pàgina de WordPress.
