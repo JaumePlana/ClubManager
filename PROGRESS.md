@@ -126,3 +126,12 @@ php tests/test_agenda.php
 - L'export local `exports/Misc/chm_partits.sql` conté 103 files de la temporada local ID 6 i confirma que les competicions i clubs estan mapejats. No és un dump d'esquema.
 - La primera revisió dins de WordPress encara queda pendent: cal confirmar quantes files s'aparellen i si els noms/IDs de pista de FECAPA encaixen amb les dades locals abans d'aplicar els canvis.
 - Les pàgines de mapatges i actualització de partits s'agrupen al menú principal `Gestió Club`; ambdues continuen protegides per `gestio_agenda_club`.
+
+## Auditoria puntual de noms i IDs FECAPA (10/12/2026)
+
+- L'agenda de la temporada 2026/27 retorna per al Club Hoquei Molins de Rei les denominacions `CLUB HOQUEI MOLINS DE REI`, `CLUB HOQUEI MOLINS DE REI A A` i `CLUB HOQUEI MOLINS DE REI B B`, totes amb l'ID de club `657`. La pàgina de mapatges les normalitza i agrupa sota una sola denominació.
+- El selector de clubs de FECAPA, revisat directament per l'usuari, també mostra IDs històrics diferenciats: `265` per `C.E. MOLINS DE REI`, `519` per `MOLINS DE REI 2015, CLUB ESPORTIU` i `657` per `CLUB HOQUEI MOLINS`. L'agenda actual només té partits de l'ID `657`; no s'han de tractar els IDs 265 i 519 com a partits actuals de CHM.
+- Noms relacionats amb Sagrera observats a l'agenda: `CPI LA SAGRERA` (`398`), `CP CONGRES` / Congrés-La Sagrera es Mou (`246`), `CE SAGRERENC` (`724`) i `CHAM MARISTES-SAGRERENC` (`231`). `MARISTES SANT JOAN` té l'ID `285`.
+- L'agenda retorna també `CLUB HOQUEI ARENYS DE MAR` amb l'ID `231`, el mateix que `CHAM MARISTES-SAGRERENC`; `CE ARENYS DE MUNT` retorna `232`. Aquesta coincidència entre noms diferents s'ha de verificar abans d'usar-la per a un mapatge automàtic.
+- Els IDs anteriors són IDs de club dels camps de l'agenda, compartits per les variants d'equip A/B; no són identificadors individuals de cada equip.
+- La pantalla de mapatges permet carregar els rivals del Molins o ampliar la llista a tots els clubs que apareixen almenys en una fila de l'agenda retornada per FECAPA. La dada es deriva dels partits (no d'un catàleg mestre independent) i en la consulta del 10/12/2026 hi havia 129 IDs de club únics; els clubs sense partits publicats no es poden incloure amb aquesta font.

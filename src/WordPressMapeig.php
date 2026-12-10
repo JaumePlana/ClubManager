@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Prototipus d'administració per relacionar els registres locals amb els IDs
  * de FECAPA. Només desa els mapatges que un administrador hagi seleccionat.
  */
-function clubmanager_mapeig_carregar_dades(): array
+function clubmanager_mapeig_carregar_dades(bool $totsEquipsFecapa = false): array
 {
     global $wpdb;
 
@@ -26,6 +26,7 @@ function clubmanager_mapeig_carregar_dades(): array
     $partits = $agenda->obtenirPartits();
     $idClub = $agenda->identificarIdClub($partits, (string) $configuracio['club']);
     $partitsClub = $agenda->filtrarPerClub($partits, $idClub);
+    $partitsPerMapar = $totsEquipsFecapa ? $partits : $partitsClub;
 
     $competicionsFecapa = [];
     $equipsFecapa = [];
@@ -35,6 +36,11 @@ function clubmanager_mapeig_carregar_dades(): array
             $idCompeticio = (int) $partit['id_competicio'];
             $competicionsFecapa[$idCompeticio][(string) $partit['competicio']] = true;
         }
+        if (!empty($partit['data'])) {
+            $anysPartits[] = (int) substr((string) $partit['data'], 0, 4);
+        }
+    }
+    foreach ($partitsPerMapar as $partit) {
         foreach ([['id_club_local', 'equip_local'], ['id_club_visitant', 'equip_visitant']] as [$campId, $campNom]) {
             $idEquip = (int) $partit[$campId];
             [$nomBase, $teCategoriaEquip] = clubmanager_mapeig_normalitzar_nom_equip((string) $partit[$campNom]);
@@ -43,9 +49,6 @@ function clubmanager_mapeig_carregar_dades(): array
             if (!$teCategoriaEquip) {
                 $equipsFecapa[$idEquip]['noms_base'][$nomBase] = true;
             }
-        }
-        if (!empty($partit['data'])) {
-            $anysPartits[] = (int) substr((string) $partit['data'], 0, 4);
         }
     }
 
@@ -112,6 +115,8 @@ function clubmanager_mapeig_carregar_dades(): array
         'fecapa_temporada_id' => (int) $configuracio['temporada_id'],
         'fecapa_club_id' => $idClub,
         'partits_compte' => count($partitsClub),
+        'mapatge_tots_equips' => $totsEquipsFecapa,
+        'clubs_fecapa_compte' => count($equipsFecapa),
         'temporada_proposada_id' => $temporadaProposada,
         'temporades' => $temporades,
         'competicions_fecapa' => $competicionsFecapa,
@@ -426,12 +431,18 @@ function clubmanager_mapeig_pagina_admin(): void
         check_admin_referer($accio === 'desar' ? 'clubmanager_mapeig_desar' : 'clubmanager_mapeig_carregar');
         try {
             if ($accio === 'carregar') {
-                $dades = clubmanager_mapeig_carregar_dades();
+                $abast = isset($_POST['clubmanager_mapeig_abast'])
+                    ? sanitize_key(wp_unslash($_POST['clubmanager_mapeig_abast']))
+                    : 'molins';
+                $totsEquips = $abast === 'tots';
+                $dades = clubmanager_mapeig_carregar_dades($totsEquips);
                 set_transient($clauCache, $dades, 15 * MINUTE_IN_SECONDS);
                 $missatge = 'Agenda FECAPA i registres locals carregats en mode de lectura.';
             } elseif ($accio === 'desar') {
                 // Torna a consultar l’origen per validar que els IDs enviats encara hi són.
-                $dades = clubmanager_mapeig_carregar_dades();
+                $totsEquips = isset($_POST['clubmanager_mapeig_abast'])
+                    && sanitize_key(wp_unslash($_POST['clubmanager_mapeig_abast'])) === 'tots';
+                $dades = clubmanager_mapeig_carregar_dades($totsEquips);
                 $entrada = wp_unslash($_POST);
                 $actualitzats = clubmanager_mapeig_desar($dades, $entrada);
                 $dades = clubmanager_mapeig_refrescar_cache($dades, $entrada);
@@ -471,6 +482,11 @@ function clubmanager_mapeig_pagina_admin(): void
     echo '<form method="post">';
     wp_nonce_field('clubmanager_mapeig_carregar');
     echo '<input type="hidden" name="clubmanager_mapeig_accio" value="carregar">';
+    $abastActual = is_array($dades) && !empty($dades['mapatge_tots_equips']) ? 'tots' : 'molins';
+    echo '<fieldset><legend>Clubs FECAPA que vols carregar</legend>';
+    printf('<label><input type="radio" name="clubmanager_mapeig_abast" value="molins" %s> Només clubs que juguen contra el Molins</label><br>', checked($abastActual, 'molins', false));
+    printf('<label><input type="radio" name="clubmanager_mapeig_abast" value="tots" %s> Tots els clubs que apareixen a l’agenda FECAPA</label>', checked($abastActual, 'tots', false));
+    echo '<p class="description">El catàleg es dedueix dels clubs que tenen partits a l’agenda retornada per FECAPA; no inclou clubs sense partits publicats.</p></fieldset>';
     submit_button('Carrega agenda i mapatges', 'secondary');
     echo '</form>';
 
@@ -483,6 +499,7 @@ function clubmanager_mapeig_pagina_admin(): void
     echo '<form method="post">';
     wp_nonce_field('clubmanager_mapeig_desar');
     echo '<input type="hidden" name="clubmanager_mapeig_accio" value="desar">';
+    echo '<input type="hidden" name="clubmanager_mapeig_abast" value="' . (!empty($dades['mapatge_tots_equips']) ? 'tots' : 'molins') . '">';
 
     echo '<h2>Temporada</h2><table class="widefat striped"><thead><tr><th>ID FECAPA</th><th>ID local</th><th>Temporada</th></tr></thead><tbody>';
     clubmanager_mapeig_render_select(
@@ -507,7 +524,10 @@ function clubmanager_mapeig_pagina_admin(): void
     }
     echo '</tbody></table>';
 
-    echo '<h2>Clubs dels partits</h2><table class="widefat striped"><thead><tr><th>ID FECAPA</th><th>Noms observats a l’agenda</th><th>Club local</th></tr></thead><tbody>';
+    $titolClubs = !empty($dades['mapatge_tots_equips'])
+        ? 'Clubs presents a l’agenda FECAPA (' . (int) $dades['clubs_fecapa_compte'] . ')'
+        : 'Clubs dels partits del Molins';
+    echo '<h2>' . esc_html($titolClubs) . '</h2><table class="widefat striped"><thead><tr><th>ID FECAPA</th><th>Noms observats a l’agenda</th><th>Club local</th></tr></thead><tbody>';
     foreach ($dades['equips_fecapa'] as $id => $nom) {
         clubmanager_mapeig_render_select('equips', (int) $id, (string) $nom, $dades['equips']);
     }
